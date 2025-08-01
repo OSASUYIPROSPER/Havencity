@@ -4,14 +4,23 @@
   <meta charset="UTF-8">
   <title>Student Voting Portal</title>
   <style>
-    body {
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
       font-family: Arial, sans-serif;
-      padding: 20px;
+    }
+
+    body {
       background: url('https://i.postimg.cc/xd1NwXNx/IMG-20250731-WA0174.jpg') no-repeat center center fixed;
       background-size: cover;
       animation: bgZoom 10s ease-in-out infinite;
-      max-width: 700px;
-      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: #000;
     }
 
@@ -21,85 +30,102 @@
       100% { background-size: 100% auto; }
     }
 
+    .container {
+      max-width: 1000px;
+      width: 90%;
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
     h1 {
       text-align: center;
       color: white;
-      font-size: 28px;
-      margin-bottom: 30px;
+      font-size: 48px;
+      margin-bottom: 40px;
+      text-shadow: 2px 2px 4px black;
     }
 
-    h2 { text-align: center; }
+    h2 {
+      font-size: 32px;
+      margin-bottom: 20px;
+    }
 
-    .option { margin: 10px 0; }
-
-    .position { margin-top: 20px; }
-
-    .results, .admin-panel {
+    .position {
       margin-top: 30px;
+    }
+
+    .option {
+      margin: 15px 0;
+      font-size: 24px;
+    }
+
+    .results {
+      margin-top: 40px;
+      text-align: center;
+      background: linear-gradient(135deg, red, white, blue);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      color: black;
+      font-size: 22px;
+    }
+
+    form {
       text-align: center;
     }
 
-    form, .results, .admin-panel {
-      background: linear-gradient(135deg, red, white, blue);
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      color: black;
-    }
-
     button {
-      padding: 10px 20px;
-      margin-top: 15px;
+      padding: 16px 30px;
+      margin-top: 30px;
+      font-size: 22px;
       cursor: pointer;
       border: none;
-      border-radius: 6px;
-      background-color: #3498db;
+      border-radius: 10px;
+      background-color: #2980b9;
       color: white;
       font-weight: bold;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.3);
     }
 
     input[type="radio"] {
-      transform: scale(1.2);
-      margin-right: 8px;
+      transform: scale(1.6);
+      margin-right: 12px;
     }
 
-    #adminBtn {
-      display: block;
-      margin: 40px auto 0;
-      background-color: #2ecc71;
+    @media (max-width: 600px) {
+      h1 { font-size: 30px; }
+      h2 { font-size: 24px; }
+      .option { font-size: 18px; }
+      button { font-size: 18px; padding: 12px 24px; }
+      .results { font-size: 18px; }
     }
   </style>
 </head>
 <body>
+  <div class="container">
+    <h1>𝕍𝕆𝕋𝔼 𝔽𝕆ℝ 𝕐𝕆𝕌ℝ 𝕃𝔼𝔸𝔻𝔼ℝ𝕊</h1>
 
-  <h1>𝕍𝕆𝕋𝔼 𝔽𝕆ℝ 𝕐𝕆𝕌ℝ 𝕃𝔼𝔸𝔻𝔼ℝ𝕊</h1>
+    <form id="voteForm">
+      <div class="position">
+        <h2>Governor Candidates</h2>
+        <div class="option"><input type="radio" name="governor" value="MUSEE JR"> MUSEE JR</div>
+        <div class="option"><input type="radio" name="governor" value="AJ MONEY"> AJ MONEY</div>
+      </div>
 
-  <form id="voteForm">
-    <div class="position">
-      <h2>Governor Candidates</h2>
-      <div class="option"><input type="radio" name="governor" value="MUSEE JR"> MUSEE JR</div>
-      <div class="option"><input type="radio" name="governor" value="AJ MONEY"> AJ MONEY</div>
-    </div>
+      <div class="position">
+        <h2>President Candidates</h2>
+        <div class="option"><input type="radio" name="president" value="NBA YB"> NBA YB</div>
+        <div class="option"><input type="radio" name="president" value="BAGWEZ"> BAGWEZ</div>
+        <div class="option"><input type="radio" name="president" value="MIMIFUNDZ"> MIMIFUNDZ</div>
+        <div class="option"><input type="radio" name="president" value="LARRY DRAKE"> LARRY DRAKE</div>
+      </div>
 
-    <div class="position">
-      <h2>President Candidates</h2>
-      <div class="option"><input type="radio" name="president" value="NBA YB"> NBA YB</div>
-      <div class="option"><input type="radio" name="president" value="BAGWEZ"> BAGWEZ</div>
-      <div class="option"><input type="radio" name="president" value="MIMIFUNDZ"> MIMIFUNDZ</div>
-      <div class="option"><input type="radio" name="president" value="LARRY DRAKE"> LARRY DRAKE</div>
-    </div>
+      <button type="submit">Submit Vote</button>
+    </form>
 
-    <button type="submit">Submit Vote</button>
-  </form>
-
-  <div class="results" id="results"></div>
-
-  <button id="adminBtn" onclick="openAdmin()">Open Admin Panel</button>
-
-  <div id="adminPanel" class="admin-panel" style="display:none;">
-    <h2>Admin Panel: Vote Counts</h2>
-    <div id="adminResults"></div>
-    <button onclick="resetAllVotes()">Clear All Votes</button>
+    <div class="results" id="results"></div>
   </div>
 
   <script>
@@ -171,34 +197,6 @@
         alert("You have already voted.");
       }
     });
-
-    function openAdmin() {
-      const pass = prompt("Enter admin password:");
-      if (pass === "admin123") {
-        document.getElementById("adminPanel").style.display = "block";
-        const voteCounts = JSON.parse(localStorage.getItem("voteCounts"));
-        let html = "<h3>Governors:</h3><ul>";
-        for (const [name, count] of Object.entries(voteCounts.governor)) {
-          html += `<li>${name}: ${count} vote(s)</li>`;
-        }
-        html += "</ul><h3>Presidents:</h3><ul>";
-        for (const [name, count] of Object.entries(voteCounts.president)) {
-          html += `<li>${name}: ${count} vote(s)</li>`;
-        }
-        html += "</ul>";
-        document.getElementById("adminResults").innerHTML = html;
-      } else {
-        alert("Incorrect password.");
-      }
-    }
-
-    function resetAllVotes() {
-      if (confirm("Are you sure you want to clear ALL votes?")) {
-        localStorage.removeItem("voteCounts");
-        localStorage.removeItem("hasVoted");
-        location.reload();
-      }
-    }
   </script>
 </body>
 </html>
