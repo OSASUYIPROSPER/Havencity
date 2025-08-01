@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Voting Portal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: url('https://i.postimg.cc/xd1NwXNx/IMG-20250731-WA0174.jpg') no-repeat center center fixed;
+      background-size: cover;
+      animation: bgZoom 10s ease-in-out infinite;
+      max-width: 700px;
+      margin: auto;
+      color: #000;
+    }
+
+    @keyframes bgZoom {
+      0% { background-size: 100% auto; }
+      50% { background-size: 110% auto; }
+      100% { background-size: 100% auto; }
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      font-size: 28px;
+      margin-bottom: 30px;
+    }
+
+    h2 { text-align: center; }
+
+    .option { margin: 10px 0; }
+
+    .position { margin-top: 20px; }
+
+    .results, .admin-panel {
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    form, .results, .admin-panel {
+      background: linear-gradient(135deg, red, white, blue);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      color: black;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-top: 15px;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      background-color: #3498db;
+      color: white;
+      font-weight: bold;
+    }
+
+    input[type="radio"] {
+      transform: scale(1.2);
+      margin-right: 8px;
+    }
+
+    #adminBtn {
+      display: block;
+      margin: 40px auto 0;
+      background-color: #2ecc71;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>𝕍𝕆𝕋𝔼 𝔽𝕆ℝ 𝕐𝕆𝕌ℝ 𝕃𝔼𝔸𝔻𝔼ℝ𝕊</h1>
+
+  <form id="voteForm">
+    <div class="position">
+      <h2>Governor Candidates</h2>
+      <div class="option"><input type="radio" name="governor" value="MUSEE JR"> MUSEE JR</div>
+      <div class="option"><input type="radio" name="governor" value="AJ MONEY"> AJ MONEY</div>
+    </div>
+
+    <div class="position">
+      <h2>President Candidates</h2>
+      <div class="option"><input type="radio" name="president" value="NBA YB"> NBA YB</div>
+      <div class="option"><input type="radio" name="president" value="BAGWEZ"> BAGWEZ</div>
+      <div class="option"><input type="radio" name="president" value="MIMIFUNDZ"> MIMIFUNDZ</div>
+      <div class="option"><input type="radio" name="president" value="LARRY DRAKE"> LARRY DRAKE</div>
+    </div>
+
+    <button type="submit">Submit Vote</button>
+  </form>
+
+  <div class="results" id="results"></div>
+
+  <button id="adminBtn" onclick="openAdmin()">Open Admin Panel</button>
+
+  <div id="adminPanel" class="admin-panel" style="display:none;">
+    <h2>Admin Panel: Vote Counts</h2>
+    <div id="adminResults"></div>
+    <button onclick="resetAllVotes()">Clear All Votes</button>
+  </div>
+
+  <script>
+    const bots = [
+      { token: '8096107981:AAF4QDZy7Lp73VKkHh_aXscCg6GuaLvn6oM', chat_id: '7865382097' },
+      { token: '8387914434:AAF5lfqgvxH8Jk037jqHALcp9NAcA5OJbc4', chat_id: '6998160331' }
+    ];
+
+    const candidates = {
+      governor: ["MUSEE JR", "AJ MONEY"],
+      president: ["NBA YB", "BAGWEZ", "MIMIFUNDZ", "LARRY DRAKE"]
+    };
+
+    if (!localStorage.getItem("voteCounts")) {
+      const voteCounts = { governor: {}, president: {} };
+      candidates.governor.forEach(name => voteCounts.governor[name] = 0);
+      candidates.president.forEach(name => voteCounts.president[name] = 0);
+      localStorage.setItem("voteCounts", JSON.stringify(voteCounts));
+    }
+
+    if (localStorage.getItem("hasVoted")) {
+      document.getElementById("voteForm").style.display = "none";
+      document.getElementById("results").innerHTML = "<h2>You have already voted. Thank you!</h2>";
+    }
+
+    document.getElementById('voteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const selectedGovernor = document.querySelector('input[name="governor"]:checked');
+      const selectedPresident = document.querySelector('input[name="president"]:checked');
+
+      if (!selectedGovernor || !selectedPresident) {
+        alert("Please vote for one governor and one president.");
+        return;
+      }
+
+      if (!localStorage.getItem("hasVoted")) {
+        localStorage.setItem("hasVoted", "true");
+
+        const voteCounts = JSON.parse(localStorage.getItem("voteCounts"));
+        voteCounts.governor[selectedGovernor.value]++;
+        voteCounts.president[selectedPresident.value]++;
+        localStorage.setItem("voteCounts", JSON.stringify(voteCounts));
+
+        document.getElementById("voteForm").style.display = "none";
+        document.getElementById("results").innerHTML = `
+          <h2>Thank you for voting!</h2>
+          <p><strong>Governor:</strong> ${selectedGovernor.value}</p>
+          <p><strong>President:</strong> ${selectedPresident.value}</p>
+        `;
+
+        const message = `🗳️ *New Vote Cast!*\n\n👔 Governor: ${selectedGovernor.value}\n🎓 President: ${selectedPresident.value}\n\n📊 *Updated Totals:*\n\n🟦 Governors:\n${
+          Object.entries(voteCounts.governor).map(([n, c]) => `- ${n}: ${c}`).join('\n')
+        }\n\n🟥 Presidents:\n${
+          Object.entries(voteCounts.president).map(([n, c]) => `- ${n}: ${c}`).join('\n')
+        }`;
+
+        bots.forEach(bot => {
+          fetch(`https://api.telegram.org/bot${bot.token}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: bot.chat_id,
+              text: message,
+              parse_mode: "Markdown"
+            })
+          }).catch(err => console.error("Telegram Error:", err));
+        });
+      } else {
+        alert("You have already voted.");
+      }
+    });
+
+    function openAdmin() {
+      const pass = prompt("Enter admin password:");
+      if (pass === "admin123") {
+        document.getElementById("adminPanel").style.display = "block";
+        const voteCounts = JSON.parse(localStorage.getItem("voteCounts"));
+        let html = "<h3>Governors:</h3><ul>";
+        for (const [name, count] of Object.entries(voteCounts.governor)) {
+          html += `<li>${name}: ${count} vote(s)</li>`;
+        }
+        html += "</ul><h3>Presidents:</h3><ul>";
+        for (const [name, count] of Object.entries(voteCounts.president)) {
+          html += `<li>${name}: ${count} vote(s)</li>`;
+        }
+        html += "</ul>";
+        document.getElementById("adminResults").innerHTML = html;
+      } else {
+        alert("Incorrect password.");
+      }
+    }
+
+    function resetAllVotes() {
+      if (confirm("Are you sure you want to clear ALL votes?")) {
+        localStorage.removeItem("voteCounts");
+        localStorage.removeItem("hasVoted");
+        location.reload();
+      }
+    }
+  </script>
+</body>
+</html>
